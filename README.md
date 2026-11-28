@@ -1,0 +1,2 @@
+# hebezhou_stardewvalley_spelling
+星露谷的单词拼写
