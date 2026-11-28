@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星露谷物语 · 单词拼写练习</title>
+<style>
+  :root{
+    --bg:#f6f3ec; --card:#ffffff; --ink:#3b3128; --muted:#b0a695;
+    --accent:#df8f2e; --accent-soft:#fdf3e3; --green:#5daa44;
+    --shadow:0 12px 32px rgba(59,49,40,.10); --radius:16px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 80% -10%, #fdf1d8 0%, transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, #e8f3dd 0%, transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  img{max-width:100%; height:auto;}
+  button{font-family:inherit; cursor:pointer;}
+
+  .wrap{max-width:960px; margin:0 auto; padding:32px 20px 60px;}
+
+  /* ---------- menu ---------- */
+  #menu .hero{text-align:center; margin-bottom:36px;}
+  #menu .hero h1{font-size:clamp(26px,4.5vw,38px); font-weight:800; letter-spacing:1px;}
+  #menu .hero h1 .sun{
+    display:inline-block; width:.82em; height:.82em; border-radius:50%; vertical-align:-.06em;
+    background:radial-gradient(circle at 50% 50%, #8a5a2b 0 22%, #f4b942 23% 62%, #f9dc8e 63% 100%);
+    box-shadow:0 0 0 5px rgba(244,185,66,.22); animation:spinSlow 14s linear infinite;
+  }
+  @keyframes spinSlow{to{transform:rotate(360deg);}}
+  #menu .hero p{color:#8a7f6f; margin-top:10px; font-size:15px; line-height:1.7;}
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px;}
+  .cat-card{
+    background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:20px 22px; text-align:left; border:2px solid transparent;
+    transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    display:block; width:100%;
+  }
+  .cat-card:hover{transform:translateY(-3px); border-color:var(--accent); box-shadow:0 16px 36px rgba(223,143,46,.18);}
+  .cbadge{
+    width:46px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center;
+    font-size:22px; font-weight:800; color:#fff; letter-spacing:0;
+  }
+  .cbadge.mini{width:26px; height:26px; border-radius:8px; font-size:14px; display:inline-flex; vertical-align:-6px; margin-right:7px;}
+  .cat-card h2{font-size:20px; margin-top:10px;}
+  .cat-card .en{color:var(--muted); font-size:13px; margin-top:2px;}
+  .cat-card .count{margin-top:12px; font-size:13px; color:#8a7f6f; display:flex; justify-content:space-between;}
+  .bar{height:8px; background:#efe9dd; border-radius:99px; margin-top:8px; overflow:hidden;}
+  .bar i{display:block; height:100%; background:linear-gradient(90deg,var(--accent),#f2b45c); border-radius:99px; transition:width .4s ease;}
+  .cat-card.done{border-color:var(--green);}
+  .cat-card .badge{color:var(--green); font-weight:700;}
+
+  /* ---------- practice ---------- */
+  #practice{max-width:720px; margin:0 auto;}
+  .topbar{display:flex; align-items:center; gap:14px; margin-bottom:26px;}
+  .icon-btn{
+    background:var(--card); border:none; border-radius:12px; box-shadow:var(--shadow);
+    width:42px; height:42px; font-size:19px; color:var(--ink); flex:none;
+    transition:transform .15s ease;
+  }
+  .icon-btn:hover{transform:scale(1.06);}
+  .topbar .meta{flex:1; min-width:0;}
+  .topbar .catname{font-weight:700; font-size:16px;}
+  .topbar .num{color:#8a7f6f; font-size:13px; margin-top:2px;}
+  .topbar .pbar{flex:2; height:10px; background:#efe9dd; border-radius:99px; overflow:hidden;}
+  .topbar .pbar i{display:block; height:100%; background:linear-gradient(90deg,var(--green),#8ec96f); transition:width .3s ease;}
+
+  .stage{
+    background:var(--card); border-radius:22px; box-shadow:var(--shadow);
+    padding:40px 28px 36px; text-align:center; position:relative;
+  }
+  .stage.shake{animation:shake .35s ease;}
+  @keyframes shake{
+    10%,90%{transform:translateX(-2px);} 20%,80%{transform:translateX(4px);}
+    30%,50%,70%{transform:translateX(-6px);} 40%,60%{transform:translateX(6px);}
+  }
+  .pic{
+    width:120px; height:120px; margin:0 auto 6px; border-radius:18px;
+    background:#faf6ee; box-shadow:inset 0 0 0 1px #efe6d4, 0 8px 20px rgba(59,49,40,.08);
+    display:flex; align-items:center; justify-content:center; overflow:hidden;
+  }
+  .pic img{width:96px; height:96px; image-rendering:pixelated; object-fit:contain;}
+  .pic .fallback{font-size:clamp(36px,7vw,52px);}
+  .zhname{margin-top:12px; font-size:22px; font-weight:700; letter-spacing:2px;}
+  .zhname small{display:block; font-size:12px; color:var(--muted); font-weight:400; letter-spacing:0; margin-top:3px;}
+
+  .word{
+    margin:34px auto 6px; display:flex; flex-wrap:wrap; justify-content:center; row-gap:8px;
+    font-family:"SF Mono","Cascadia Code",Consolas,Menlo,monospace;
+    font-size:clamp(26px,6.5vw,44px); font-weight:700; line-height:1.25; letter-spacing:2px;
+  }
+  .word span{min-width:.55em;}
+  .word .ghost{color:#d9d2c4; text-shadow:0 2px 6px rgba(59,49,40,.10);}
+  .word .typed{color:var(--ink);}
+  .word .caret{border-bottom:4px solid var(--accent); animation:blink 1.1s steps(2) infinite;}
+  .word .cur{color:#e2574c; animation:errPulse .45s ease;}
+  @keyframes blink{50%{border-color:transparent;}}
+  @keyframes errPulse{0%{transform:scale(1.25);} 100%{transform:scale(1);}}
+
+  .controls{margin-top:30px; display:flex; align-items:center; justify-content:center; gap:16px;}
+  .speak-btn{
+    width:60px; height:60px; border-radius:50%; border:none; font-size:26px;
+    background:var(--accent-soft); box-shadow:0 6px 18px rgba(223,143,46,.35);
+    transition:transform .15s ease, box-shadow .15s ease; flex:none;
+  }
+  .speak-btn:hover{transform:scale(1.08);}
+  .speak-btn:active{transform:scale(.94);}
+  .tip{color:#a89c8a; font-size:13px; margin-top:20px; line-height:1.8;}
+  .flash-ok{position:absolute; inset:0; border-radius:22px; background:rgba(93,170,68,.14); animation:fadeout .45s ease forwards; pointer-events:none;}
+  @keyframes fadeout{to{opacity:0;}}
+
+  #kbd{position:fixed; bottom:0; left:0; width:1px; height:1px; opacity:.01; border:none;}
+
+  /* ---------- congrats ---------- */
+  #congrats{position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center;
+    background:rgba(59,49,40,.45); backdrop-filter:blur(4px);}
+  #congrats[hidden]{display:none;}
+  #confetti{position:absolute; inset:0; width:100%; height:100%; pointer-events:none;}
+  .panel{
+    position:relative; background:var(--card); border-radius:24px; box-shadow:0 30px 80px rgba(0,0,0,.35);
+    padding:52px 48px 42px; text-align:center; max-width:min(480px, 92vw); animation:popIn .5s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes popIn{from{transform:scale(.6); opacity:0;} to{transform:scale(1); opacity:1;}}
+  .panel h1{
+    font-size:clamp(30px,7vw,46px); font-weight:900; letter-spacing:1px;
+    background:linear-gradient(120deg,#df8f2e,#e2574c 45%,#5daa44);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:wave 1.6s ease-in-out infinite alternate;
+  }
+  @keyframes wave{from{transform:rotate(-1.5deg);} to{transform:rotate(1.5deg);}}
+  .panel .sub{margin-top:14px; font-size:16px; color:#6d6354; line-height:1.9;}
+  .panel .stats{margin-top:16px; font-size:14px; color:#8a7f6f;}
+  .panel .btns{margin-top:26px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;}
+  .btn{
+    border:none; border-radius:12px; padding:12px 22px; font-size:15px; font-weight:700;
+    transition:transform .15s ease;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn.primary{background:var(--accent); color:#fff; box-shadow:0 8px 20px rgba(223,143,46,.4);}
+  .btn.plain{background:#efe9dd; color:var(--ink);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section id="menu">
+    <div class="hero">
+      <h1><span class="sun"></span> 星露谷物语 · 单词拼写练习</h1>
+      <p>词库来自 <a href="https://stardewvalleywiki.com" target="_blank" rel="noopener">Stardew Valley Wiki</a>，共 9 大主题、396 个单词，中英对照、图标来自维基。<br>看图片和中文提示，打字拼出英文单词；每拼对一个自动进入下一个，发音自动朗读。</p>
+    </div>
+    <div class="grid" id="catGrid"></div>
+  </section>
+
+  <section id="practice" hidden>
+    <div class="topbar">
+      <button class="icon-btn" id="backBtn" title="返回菜单">←</button>
+      <div class="meta">
+        <div class="catname" id="catName"></div>
+        <div class="num" id="numInfo"></div>
+      </div>
+      <div class="pbar"><i id="pfill" style="width:0%"></i></div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="pic" id="pic"></div>
+      <div class="zhname" id="zhName"></div>
+      <div class="word" id="word" aria-label="单词拼写区"></div>
+      <div class="controls">
+        <button class="speak-btn" id="speakBtn" title="再听一次发音" aria-label="再听一次发音">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#df8f2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M17 8a5 5 0 0 1 0 8"></path><path d="M19.5 5.5a8.5 8.5 0 0 1 0 13"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="tip">直接打字拼写 · ⌫ 退格重输 · Esc 返回菜单 · 拼写完全正确才会进入下一个单词</div>
+    </div>
+  </section>
+</div>
+
+<div id="congrats" hidden>
+  <canvas id="confetti"></canvas>
+  <div class="panel">
+    <h1><span style="color:#f4b942">★</span> Congratulations!</h1>
+    <div class="sub" id="congratsSub"></div>
+    <div class="stats" id="congratsStats"></div>
+    <div class="btns">
+      <button class="btn primary" id="nextCatBtn">下一主题 →</button>
+      <button class="btn plain" id="menuBtn">返回菜单</button>
+    </div>
+  </div>
+</div>
+
+<input id="kbd" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-hidden="true" tabindex="-1">
+
+<script>var DATA = [{"key":"crops","zh":"作物","words":[{"en":"Ancient Fruit","zh":"上古水果","img":"https://workbuddy-space-static.codebuddy.work/image/Tsb72URFVBb5kJSSoV1ItU.png"},{"en":"Blue Jazz","zh":"蓝爵","img":"https://workbuddy-space-static.codebuddy.work/image/1FOCn9yjvcMKaFDtkqK9jZ.png"},{"en":"Carrot","zh":"胡萝卜","img":"https://workbuddy-space-static.codebuddy.work/image/Vm9hOorEhkmZl0rU6Q75fT.png"},{"en":"Cauliflower","zh":"花椰菜","img":"https://workbuddy-space-static.codebuddy.work/image/ALBq4yvfhR4jz4xKx4mxUO.png"},{"en":"Coffee Bean","zh":"咖啡豆","img":"https://workbuddy-space-static.codebuddy.work/image/7eo1vCsZY8Nx0YqTm7zs4s.png"},{"en":"Garlic","zh":"蒜","img":"https://workbuddy-space-static.codebuddy.work/image/cetSSlQP4l8NUeKwHsp9Pb.png"},{"en":"Green Bean","zh":"青豆","img":"https://workbuddy-space-static.codebuddy.work/image/ijXE6SaEoIyzMcrozvkk8h.png"},{"en":"Kale","zh":"甘蓝菜","img":"https://workbuddy-space-static.codebuddy.work/image/J94NYB4TLGoS4PvYedWtvB.png"},{"en":"Parsnip","zh":"防风草","img":"https://workbuddy-space-static.codebuddy.work/image/7XC7lvqTJe6SegrAXgdC2Q.png"},{"en":"Potato","zh":"土豆","img":"https://workbuddy-space-static.codebuddy.work/image/y0nIFmC40Ab3h5NqwLn5iR.png"},{"en":"Rhubarb","zh":"大黄","img":"https://workbuddy-space-static.codebuddy.work/image/Y66ePASlbGkfFYrPmFIn0U.png"},{"en":"Strawberry","zh":"草莓","img":"https://workbuddy-space-static.codebuddy.work/image/zqed5vRan0YuQKEs0vXO6b.png"},{"en":"Tulip","zh":"郁金香","img":"https://workbuddy-space-static.codebuddy.work/image/ntumE1mN9eypyuoQ4xueNu.png"},{"en":"Unmilled Rice","zh":"未碾米","img":"https://workbuddy-space-static.codebuddy.work/image/KK3YiWZ9qVJwdvnLTvhzDO.png"},{"en":"Blueberry","zh":"蓝莓","img":"https://workbuddy-space-static.codebuddy.work/image/m9GMhEsoZ2hls8t5Gb6HEl.png"},{"en":"Corn","zh":"玉米","img":"https://workbuddy-space-static.codebuddy.work/image/Be9PE3KNIxo9la4op1M0sK.png"},{"en":"Hops","zh":"啤酒花","img":"https://workbuddy-space-static.codebuddy.work/image/se9GaR3iuscmcovJDcSLog.png"},{"en":"Hot Pepper","zh":"辣椒","img":"https://workbuddy-space-static.codebuddy.work/image/mA3lmhzQbbTpbgadyU0RPD.png"},{"en":"Melon","zh":"甜瓜","img":"https://workbuddy-space-static.codebuddy.work/image/NBxpsazU1T6OwtPaAnwbMH.png"},{"en":"Poppy","zh":"虞美人花","img":"https://workbuddy-space-static.codebuddy.work/image/bPcaMqk5V7YcziFVBaJkZr.png"},{"en":"Radish","zh":"萝卜","img":"https://workbuddy-space-static.codebuddy.work/image/2PkfjvxpqBzR8jWLTnJmPN.png"},{"en":"Red Cabbage","zh":"红叶卷心菜","img":"https://workbuddy-space-static.codebuddy.work/image/lKG4Jhc4hQx05tgpIxP3P3.png"},{"en":"Starfruit","zh":"杨桃","img":"https://workbuddy-space-static.codebuddy.work/image/Feg6NbZaYpvNx9UPYINhnP.png"},{"en":"Summer Spangle","zh":"夏季亮片","img":"https://workbuddy-space-static.codebuddy.work/image/5pwEpgomZ0qXOxRPkTuVQ5.png"},{"en":"Summer Squash","zh":"金皮西葫芦","img":"https://workbuddy-space-static.codebuddy.work/image/7B7kdx3FqYfmmh3g0MNIJf.png"},{"en":"Sunflower","zh":"向日葵","img":"https://workbuddy-space-static.codebuddy.work/image/DnmjfoPRh87HIdjL58if6O.png"},{"en":"Tomato","zh":"西红柿","img":"https://workbuddy-space-static.codebuddy.work/image/H29kOyZRPlcamsrDpXRyBg.png"},{"en":"Wheat","zh":"小麦","img":"https://workbuddy-space-static.codebuddy.work/image/EtrBn3qmk3DOpbPhv5T4C8.png"},{"en":"Amaranth","zh":"苋菜","img":"https://workbuddy-space-static.codebuddy.work/image/krkREGkDpCBEZVQVhbeIoN.png"},{"en":"Artichoke","zh":"洋蓟","img":"https://workbuddy-space-static.codebuddy.work/image/uHDfXTHrKivZAclgc4CP6h.png"},{"en":"Beet","zh":"甜菜","img":"https://workbuddy-space-static.codebuddy.work/image/QLecT0xzvKjj66fqCWQJ5g.png"},{"en":"Bok Choy","zh":"小白菜","img":"https://workbuddy-space-static.codebuddy.work/image/Caw74JHp9WpAzeKtrB5z8H.png"},{"en":"Broccoli","zh":"西蓝花","img":"https://workbuddy-space-static.codebuddy.work/image/phekoEJS5sl6N7S2aqZKkc.png"},{"en":"Cranberries","zh":"蔓越莓","img":"https://workbuddy-space-static.codebuddy.work/image/7wCQZFxU7g0ZGgbvV1NUT5.png"},{"en":"Eggplant","zh":"茄子","img":"https://workbuddy-space-static.codebuddy.work/image/HkL3BonI1htBOpRd3Yadz7.png"},{"en":"Fairy Rose","zh":"玫瑰仙子","img":"https://workbuddy-space-static.codebuddy.work/image/Ft5J0aCC20iubECmQTWU1r.png"},{"en":"Grape","zh":"葡萄","img":"https://workbuddy-space-static.codebuddy.work/image/l0yRXA8JsWBjqIS9MKkgUW.png"},{"en":"Pumpkin","zh":"南瓜","img":"https://workbuddy-space-static.codebuddy.work/image/lMw2mRvjFXydaNfeBVDk5C.png"},{"en":"Sweet Gem Berry","zh":"宝石甜莓","img":"https://workbuddy-space-static.codebuddy.work/image/oZ4QWllb6iTwiOhgllojmI.png"},{"en":"Yam","zh":"山药","img":"https://workbuddy-space-static.codebuddy.work/image/WU9Forw5bFTLiywJ1CKpbz.png"}]},{"key":"trees","zh":"树木","words":[{"en":"Mahogany Tree","zh":"桃花心木树","img":"https://workbuddy-space-static.codebuddy.work/image/z8Z9YC3AYflWYUnUlZL7fL.png"},{"en":"Maple Tree","zh":"枫树","img":"https://workbuddy-space-static.codebuddy.work/image/PD1oZojIA9lX72xkeXcA1Q.png"},{"en":"Mushroom Tree","zh":"蘑菇树","img":"https://workbuddy-space-static.codebuddy.work/image/R2ZMBkKZNnAn6VGXQzBWJj.png"},{"en":"Mystic Tree","zh":"神秘树","img":"https://workbuddy-space-static.codebuddy.work/image/HrnXbJT4PqTD1coLdFTkvI.png"},{"en":"Oak Tree","zh":"橡树","img":"https://workbuddy-space-static.codebuddy.work/image/OsxDNO7YvESYIUvBlVRv0W.png"},{"en":"Palm Tree","zh":"棕榈树","img":"https://workbuddy-space-static.codebuddy.work/image/4UMkSkEpWdBd6AIgvSq3AV.png"},{"en":"Pine Tree","zh":"松树","img":"https://workbuddy-space-static.codebuddy.work/image/fjuWMa0E5Gww03TMoFDAO4.png"},{"en":"Tea Bush","zh":"茶树","img":"https://workbuddy-space-static.codebuddy.work/image/ZhUZTXdyz7e92ql0ctFGmL.png"}]},{"key":"fish","zh":"鱼类","words":[{"en":"Albacore","zh":"青花鱼","img":"https://workbuddy-space-static.codebuddy.work/image/3JPmHA3KXiZ8aQGOtkJ19C.png"},{"en":"Anchovy","zh":"鳀鱼","img":"https://workbuddy-space-static.codebuddy.work/image/qQQkEmSA3vJ11UnP6mTHq2.png"},{"en":"Angler","zh":"鮟鱇鱼","img":"https://workbuddy-space-static.codebuddy.work/image/ftr2rzFdZdtoqzoBzxu0pI.png"},{"en":"Blobfish","zh":"水滴鱼","img":"https://workbuddy-space-static.codebuddy.work/image/tl769H3f1v6L3S1sv7pgkb.png"},{"en":"Bream","zh":"鲷鱼","img":"https://workbuddy-space-static.codebuddy.work/image/Wvw8mCA1UnUlvJkJtz05fV.png"},{"en":"Bullhead","zh":"大头鱼","img":"https://workbuddy-space-static.codebuddy.work/image/UTQy8BxVgV2tYSPna8Dyy8.png"},{"en":"Carp","zh":"鲤鱼","img":"https://workbuddy-space-static.codebuddy.work/image/5K78tlzt2LWVpmEaAJhf3s.png"},{"en":"Catfish","zh":"鲶鱼","img":"https://workbuddy-space-static.codebuddy.work/image/XlxytmOsCn7hKBW4G81Xnx.png"},{"en":"Chub","zh":"鲢鱼","img":"https://workbuddy-space-static.codebuddy.work/image/AsTFm54Zzsdk30gBuzpPfN.png"},{"en":"Clam","zh":"蛤","img":"https://workbuddy-space-static.codebuddy.work/image/uwpchRRWQyVuJ2QZv9nRSj.png"},{"en":"Cockle","zh":"鸟蛤","img":"https://workbuddy-space-static.codebuddy.work/image/vtj5HbdLnAZ7zsT5e5LbHF.png"},{"en":"Crab","zh":"螃蟹","img":"https://workbuddy-space-static.codebuddy.work/image/QApfhFCs4d2gLqapZzcuKS.png"},{"en":"Crayfish","zh":"小龙虾","img":"https://workbuddy-space-static.codebuddy.work/image/yXmvja916JHa940yw9DwPR.png"},{"en":"Crimsonfish","zh":"绯红鱼","img":"https://workbuddy-space-static.codebuddy.work/image/KQmRHplxJcZG0pU11Q1M4l.png"},{"en":"Dorado","zh":"麻哈脂鲤","img":"https://workbuddy-space-static.codebuddy.work/image/z0rrQ8MNLdEGW7ItRhPrsS.png"},{"en":"Eel","zh":"鳗鱼","img":"https://workbuddy-space-static.codebuddy.work/image/xlN53fdy13Fbo6eQglEPCo.png"},{"en":"Flounder","zh":"比目鱼","img":"https://workbuddy-space-static.codebuddy.work/image/gY8ixU0aQUXVlmpX6LgkDx.png"},{"en":"Ghostfish","zh":"鬼鱼","img":"https://workbuddy-space-static.codebuddy.work/image/0PfBQvXflsc6wCgmo1dtzp.png"},{"en":"Glacierfish","zh":"冰川鱼","img":"https://workbuddy-space-static.codebuddy.work/image/I1N5KwsMCcMkDrOSiDw7c7.png"},{"en":"Glacierfish Jr.","zh":"小冰川鱼","img":"https://workbuddy-space-static.codebuddy.work/image/hELa0iqxdX2eMxUHU3gbPj.png"},{"en":"Goby","zh":"虾虎鱼","img":"https://workbuddy-space-static.codebuddy.work/image/h2jz52csu8BaEX7unCQSlU.png"},{"en":"Halibut","zh":"大比目鱼","img":"https://workbuddy-space-static.codebuddy.work/image/vSfbid3RndnaqdAIKPwwel.png"},{"en":"Herring","zh":"鲱鱼","img":"https://workbuddy-space-static.codebuddy.work/image/CflXKBnwLzuuSRBZ7FzoYR.png"},{"en":"Ice Pip","zh":"冰柱鱼","img":"https://workbuddy-space-static.codebuddy.work/image/bJvcOw0nxmGi5i9fuuhwy4.png"},{"en":"Largemouth Bass","zh":"大嘴鲈鱼","img":"https://workbuddy-space-static.codebuddy.work/image/C1KI0qhNfp1XHaT0cXtayn.png"},{"en":"Lava Eel","zh":"岩浆鳗鱼","img":"https://workbuddy-space-static.codebuddy.work/image/BTYuwOxScKOlWyJJp9eKcL.png"},{"en":"Legend","zh":"传说之鱼","img":"https://workbuddy-space-static.codebuddy.work/image/VDke82fJYZK8PUZLnRO8d4.png"},{"en":"Legend II","zh":"传说之鱼二代","img":"https://workbuddy-space-static.codebuddy.work/image/Oq7ozjLqWxwyw6xGDhBp2B.png"},{"en":"Lingcod","zh":"蛇齿单线鱼","img":"https://workbuddy-space-static.codebuddy.work/image/Nb7XDjDjiaXjxIRSNo4PZh.png"},{"en":"Lionfish","zh":"狮子鱼","img":"https://workbuddy-space-static.codebuddy.work/image/fXjc2ZoWf1nNP8ffWdLlbn.png"},{"en":"Lobster","zh":"龙虾","img":"https://workbuddy-space-static.codebuddy.work/image/sVlsoJ8v3bPNVdZwC1MiUb.png"},{"en":"Midnight Carp","zh":"午夜鲤鱼","img":"https://workbuddy-space-static.codebuddy.work/image/FfUJ3NGBNgHglS9mGA4qB3.png"},{"en":"Midnight Squid","zh":"午夜鱿鱼","img":"https://workbuddy-space-static.codebuddy.work/image/asZ8BPYJsf6DHs2MnrS6M3.png"},{"en":"Ms. Angler","zh":"雌鮟鱇鱼","img":"https://workbuddy-space-static.codebuddy.work/image/mSXpl5mXyAMkTJTjjF7obN.png"},{"en":"Mussel","zh":"蚌","img":"https://workbuddy-space-static.codebuddy.work/image/ZgkT9XPgZZoUpwdHED7FoS.png"},{"en":"Mutant Carp","zh":"变种鲤鱼","img":"https://workbuddy-space-static.codebuddy.work/image/xj6UwNo2FAX7LoT4pyavAx.png"},{"en":"Octopus","zh":"章鱼","img":"https://workbuddy-space-static.codebuddy.work/image/i5DnztqZbfnf4y8j4TsAfG.png"},{"en":"Oyster","zh":"牡蛎","img":"https://workbuddy-space-static.codebuddy.work/image/47aLlmMBb9J2RkxejkZnOh.png"},{"en":"Perch","zh":"河鲈","img":"https://workbuddy-space-static.codebuddy.work/image/sdCwH00YR0uLWiIRzjbcUC.png"},{"en":"Periwinkle","zh":"玉黍螺","img":"https://workbuddy-space-static.codebuddy.work/image/76QX1JKPGafk7OvbG1lcI1.png"},{"en":"Pike","zh":"狗鱼","img":"https://workbuddy-space-static.codebuddy.work/image/DviNodhOASoui02nDPpwU0.png"},{"en":"Pufferfish","zh":"河豚","img":"https://workbuddy-space-static.codebuddy.work/image/uBEGUUrTdU3lQiP6djLXF7.png"},{"en":"Radioactive Carp","zh":"放射性鲤鱼","img":"https://workbuddy-space-static.codebuddy.work/image/42UldIp9Kw1EA9JKK3MX2o.png"},{"en":"Rainbow Trout","zh":"虹鳟鱼","img":"https://workbuddy-space-static.codebuddy.work/image/QY7qDQC8zYx7IUyoOSPB1B.png"},{"en":"Red Mullet","zh":"红鲻鱼","img":"https://workbuddy-space-static.codebuddy.work/image/AG9UDv1AZmFvarBtUaPpsH.png"},{"en":"Red Snapper","zh":"红鲷鱼","img":"https://workbuddy-space-static.codebuddy.work/image/FqO7prMnw05qbzjXoUAkkd.png"},{"en":"Sardine","zh":"沙丁鱼","img":"https://workbuddy-space-static.codebuddy.work/image/gEhPQY2LqmX6XUDgoaEp6g.png"},{"en":"Sandfish","zh":"沙鱼","img":"https://workbuddy-space-static.codebuddy.work/image/lagQbWCyyQcHHxYCVwso9c.png"},{"en":"Scorpion Carp","zh":"蝎鲤鱼","img":"https://workbuddy-space-static.codebuddy.work/image/phKWkHCTtCvILZdgcaNgB6.png"},{"en":"Sea Cucumber","zh":"海参","img":"https://workbuddy-space-static.codebuddy.work/image/TTXJJWJUgRfqXkw6ieQ0Sw.png"},{"en":"Shad","zh":"西鲱","img":"https://workbuddy-space-static.codebuddy.work/image/xQHfeUvpygHUel6wDI72NS.png"},{"en":"Shrimp","zh":"虾","img":"https://workbuddy-space-static.codebuddy.work/image/oNWH89QaEulwgNbPECJw67.png"},{"en":"Slimejack","zh":"史莱姆鱼","img":"https://workbuddy-space-static.codebuddy.work/image/bQuB11AJlmYYTqWDqZ46nY.png"},{"en":"Snail","zh":"蜗牛","img":"https://workbuddy-space-static.codebuddy.work/image/tKRe3Uwh1SWwUv1ZM68bUJ.png"},{"en":"Son of Crimsonfish","zh":"绯红鱼之子","img":"https://workbuddy-space-static.codebuddy.work/image/ZwCF3v4T1K8e4hrPR8IouB.png"},{"en":"Spook Fish","zh":"幽灵鱼","img":"https://workbuddy-space-static.codebuddy.work/image/1OFCVoE8YWw8UpC7gZva4M.png"},{"en":"Squid","zh":"鱿鱼","img":"https://workbuddy-space-static.codebuddy.work/image/lqsLZWyOKt0pmwgPLM5xln.png"},{"en":"Stingray","zh":"黄貂鱼","img":"https://workbuddy-space-static.codebuddy.work/image/ssyO8ZZqjMVVKavlNyIgYz.png"},{"en":"Stonefish","zh":"石鱼","img":"https://workbuddy-space-static.codebuddy.work/image/LGC8KWaVj1PVygVzvas6C1.png"},{"en":"Sturgeon","zh":"鲟鱼","img":"https://workbuddy-space-static.codebuddy.work/image/DRzl7HIsxrgCgffUE2UYmr.png"},{"en":"Sunfish","zh":"太阳鱼","img":"https://workbuddy-space-static.codebuddy.work/image/tnpqAuDnk9C6qUWopaaOJa.png"},{"en":"Super Cucumber","zh":"大海参","img":"https://workbuddy-space-static.codebuddy.work/image/6Ks9yjsXyLL7jY4ctrAX1y.png"},{"en":"Tiger Trout","zh":"虎纹鳟鱼","img":"https://workbuddy-space-static.codebuddy.work/image/rq5KOYTVcd6QWOPIlHPoMm.png"},{"en":"Tilapia","zh":"罗非鱼","img":"https://workbuddy-space-static.codebuddy.work/image/7GjSukGIUV5yypWqmYFyeb.png"},{"en":"Tuna","zh":"金枪鱼","img":"https://workbuddy-space-static.codebuddy.work/image/5gogvZrvD8S9tvFB6OOEqW.png"},{"en":"Void Salmon","zh":"虚空鲑鱼","img":"https://workbuddy-space-static.codebuddy.work/image/l8Wf6CLE4WkkYbZOpJsNA4.png"},{"en":"Walleye","zh":"大眼鱼","img":"https://workbuddy-space-static.codebuddy.work/image/1f0Dqs7YoOYBtDbqAiZCoo.png"},{"en":"Woodskip","zh":"木跃鱼","img":"https://workbuddy-space-static.codebuddy.work/image/4ggyOZCbz2sMujvFEkDmdQ.png"}]},{"key":"minerals","zh":"矿物与宝石","words":[{"en":"Earth Crystal","zh":"地晶","img":"https://workbuddy-space-static.codebuddy.work/image/UcMhsm4ryMhR5BnFUIFdyz.png"},{"en":"Fire Quartz","zh":"火水晶","img":"https://workbuddy-space-static.codebuddy.work/image/QHXR3EcGHvWt4d5H4CAwAr.png"},{"en":"Frozen Tear","zh":"泪晶","img":"https://workbuddy-space-static.codebuddy.work/image/LXYMDU6SPK9wN16tPtSdD9.png"},{"en":"Quartz","zh":"石英","img":"https://workbuddy-space-static.codebuddy.work/image/nBjgtpHeFxgmlZwETMflpS.png"},{"en":"Amethyst","zh":"紫水晶","img":"https://workbuddy-space-static.codebuddy.work/image/CiJsOETsggDqsNKaPiadIV.png"},{"en":"Aquamarine","zh":"海蓝宝石","img":"https://workbuddy-space-static.codebuddy.work/image/SiMmiHAlNGQbIPJ8ZyHiS8.png"},{"en":"Diamond","zh":"钻石","img":"https://workbuddy-space-static.codebuddy.work/image/RZs2Neca2JicPX5SMQGWHf.png"},{"en":"Emerald","zh":"绿宝石","img":"https://workbuddy-space-static.codebuddy.work/image/NLnM6bt372jSOIKowhlLlH.png"},{"en":"Jade","zh":"翡翠","img":"https://workbuddy-space-static.codebuddy.work/image/Y0d8ooOyf5VOIPGmDE69me.png"},{"en":"Prismatic Shard","zh":"五彩碎片","img":"https://workbuddy-space-static.codebuddy.work/image/LFXt48qrzEedUMQNwvQdjg.png"},{"en":"Ruby","zh":"红宝石","img":"https://workbuddy-space-static.codebuddy.work/image/vHybiHishZXnvZeHZ93LjU.png"},{"en":"Topaz","zh":"黄水晶","img":"https://workbuddy-space-static.codebuddy.work/image/h2flhsZKkpNyLXYGlXJZgY.png"},{"en":"Aerinite","zh":"青泥石","img":"https://workbuddy-space-static.codebuddy.work/image/ig34k8AUAE5oqUT0QsRxWH.png"},{"en":"Alamite","zh":"透闪石","img":"https://workbuddy-space-static.codebuddy.work/image/eYR6Nk1aFsWSb4NpEddBmF.png"},{"en":"Baryte","zh":"重晶石","img":"https://workbuddy-space-static.codebuddy.work/image/cX2PmLr4MbsjYjfsi9HyR3.png"},{"en":"Basalt","zh":"玄武岩","img":"https://workbuddy-space-static.codebuddy.work/image/00OALcYc0Tq6mEidPK5sbq.png"},{"en":"Bixite","zh":"黑方石","img":"https://workbuddy-space-static.codebuddy.work/image/31nSGo8reaDRF93aaBiC4E.png"},{"en":"Calcite","zh":"方解石","img":"https://workbuddy-space-static.codebuddy.work/image/REquf8UIJ7ocusqTEBCw5l.png"},{"en":"Celestine","zh":"天青石","img":"https://workbuddy-space-static.codebuddy.work/image/fDkcWORUVv0qo8yj7iYoLW.png"},{"en":"Dolomite","zh":"白云石","img":"https://workbuddy-space-static.codebuddy.work/image/yiL6Dgu9YVofwvqfSKP323.png"},{"en":"Esperite","zh":"硅钙石","img":"https://workbuddy-space-static.codebuddy.work/image/8FcLBUlWeiXSEc9fsZX6pK.png"},{"en":"Fairy Stone","zh":"精灵石","img":"https://workbuddy-space-static.codebuddy.work/image/u7HVs2AkApz1wHvElTvsUd.png"},{"en":"Fire Opal","zh":"赤红猫眼石","img":"https://workbuddy-space-static.codebuddy.work/image/1wmj1HjV0lXRoncPLEgCCt.png"},{"en":"Fluorapatite","zh":"氟磷灰石","img":"https://workbuddy-space-static.codebuddy.work/image/QERaqrTOjLmAou5ekUsBGW.png"},{"en":"Geminite","zh":"杰明石","img":"https://workbuddy-space-static.codebuddy.work/image/90vRdRwh6nKY3LOCpvNT2k.png"},{"en":"Ghost Crystal","zh":"幽灵水晶","img":"https://workbuddy-space-static.codebuddy.work/image/d8fAsFqZKrQXjX5qINZ0UX.png"},{"en":"Granite","zh":"花岗岩","img":"https://workbuddy-space-static.codebuddy.work/image/IDqMvfNCvYAVrYhsCDIKou.png"},{"en":"Helvite","zh":"日光榴石","img":"https://workbuddy-space-static.codebuddy.work/image/skCE2wjSGa0iRIaJOXtxMR.png"},{"en":"Hematite","zh":"赤铁矿","img":"https://workbuddy-space-static.codebuddy.work/image/2MUASRfIhfzgAhECvsf3eL.png"},{"en":"Jagoite","zh":"铁铅矿","img":"https://workbuddy-space-static.codebuddy.work/image/DlFpUkCCLXymUXOjyLa2xt.png"},{"en":"Jamborite","zh":"绿水镍矿","img":"https://workbuddy-space-static.codebuddy.work/image/U4oi2JjnwmlSzIGMgHyT9A.png"},{"en":"Jasper","zh":"碧玉","img":"https://workbuddy-space-static.codebuddy.work/image/VYAwY3bGltdc4uAsVzHTcl.png"},{"en":"Kyanite","zh":"蓝晶石","img":"https://workbuddy-space-static.codebuddy.work/image/Ddf2Ut4LzmHZiFzxU07DWe.png"},{"en":"Lemon Stone","zh":"柠檬石","img":"https://workbuddy-space-static.codebuddy.work/image/VzvMGzvvC0tJjRDLTLXYzp.png"},{"en":"Limestone","zh":"石灰石","img":"https://workbuddy-space-static.codebuddy.work/image/CgpPUlKerllRbxLQDXxhib.png"},{"en":"Lunarite","zh":"酸性月岩","img":"https://workbuddy-space-static.codebuddy.work/image/toD0qs3Wove192pn6B6EK4.png"},{"en":"Malachite","zh":"孔雀石","img":"https://workbuddy-space-static.codebuddy.work/image/XtVEkrskyD7ys1fwTLOgfs.png"},{"en":"Marble","zh":"大理石","img":"https://workbuddy-space-static.codebuddy.work/image/5JGUQHLURqKBWJOw4aDaU3.png"},{"en":"Mudstone","zh":"泥石","img":"https://workbuddy-space-static.codebuddy.work/image/HCF4fScyK97fk2neM77rJe.png"},{"en":"Nekoite","zh":"新硅钙石","img":"https://workbuddy-space-static.codebuddy.work/image/yourAngSqYpnmRCKAYpx3W.png"},{"en":"Neptunite","zh":"柱星叶石","img":"https://workbuddy-space-static.codebuddy.work/image/gzfaOWpk0vTjfyow7jo4WH.png"},{"en":"Obsidian","zh":"黑曜石","img":"https://workbuddy-space-static.codebuddy.work/image/sznQTQcehHWXzIsvI2B2CD.png"},{"en":"Ocean Stone","zh":"海洋石","img":"https://workbuddy-space-static.codebuddy.work/image/nazqnajQplrv9xufAp9CSL.png"},{"en":"Opal","zh":"猫眼石","img":"https://workbuddy-space-static.codebuddy.work/image/GzEFOnl33pDxu0CBVsumh4.png"},{"en":"Orpiment","zh":"雌黄","img":"https://workbuddy-space-static.codebuddy.work/image/tZmb9EZUXKccRUrtO0FBqV.png"},{"en":"Petrified Slime","zh":"石化史莱姆","img":"https://workbuddy-space-static.codebuddy.work/image/dOrUA987r20fuFdmRS2ENs.png"},{"en":"Pyrite","zh":"黄铁矿","img":"https://workbuddy-space-static.codebuddy.work/image/O7y3KQXOEepDNynXlcO0Yg.png"},{"en":"Sandstone","zh":"沙岩","img":"https://workbuddy-space-static.codebuddy.work/image/qWRy4laUXRpGZbjmDRqacZ.png"},{"en":"Slate","zh":"板岩","img":"https://workbuddy-space-static.codebuddy.work/image/mfZwoXLe6oyFy0ivU1PB94.png"},{"en":"Soapstone","zh":"皂石","img":"https://workbuddy-space-static.codebuddy.work/image/xjHSvLuF3BNMczX8fPzgaQ.png"},{"en":"Star Shards","zh":"陶瓷碎片","img":"https://workbuddy-space-static.codebuddy.work/image/uCG65F5DznBMQyWhrgATaU.png"},{"en":"Thunder Egg","zh":"雷公蛋","img":"https://workbuddy-space-static.codebuddy.work/image/hB35lovDikPgDwpIJGXbiu.png"},{"en":"Tigerseye","zh":"虎眼石","img":"https://workbuddy-space-static.codebuddy.work/image/pi09jecFOmFabznHfekwzr.png"}]},{"key":"forage","zh":"采集物","words":[{"en":"Common Mushroom","zh":"普通蘑菇","img":"https://workbuddy-space-static.codebuddy.work/image/TcGN6UDDGfWFm46U13i3WY.png"},{"en":"Daffodil","zh":"黄水仙","img":"https://workbuddy-space-static.codebuddy.work/image/rGEZ40uGHGb22VzXGZTSO6.png"},{"en":"Dandelion","zh":"蒲公英","img":"https://workbuddy-space-static.codebuddy.work/image/vJzVmzh356eJEC9UnSnyyz.png"},{"en":"Leek","zh":"韭葱","img":"https://workbuddy-space-static.codebuddy.work/image/GOuPIlS6QzCli2SftKjr2M.png"},{"en":"Morel","zh":"羊肚菌","img":"https://workbuddy-space-static.codebuddy.work/image/JPWoTkXXNniFp1Mc6Xjla7.png"},{"en":"Salmonberry","zh":"美洲大树莓","img":"https://workbuddy-space-static.codebuddy.work/image/vViH34yNIK3fwcayR9WJ1V.png"},{"en":"Spring Onion","zh":"大葱","img":"https://workbuddy-space-static.codebuddy.work/image/HmDd9bnprg7XksnuH2H497.png"},{"en":"Wild Horseradish","zh":"野山葵","img":"https://workbuddy-space-static.codebuddy.work/image/QHeb2Uv2VcQrGNNsOrLusm.png"},{"en":"Fiddlehead Fern","zh":"蕨菜","img":"https://workbuddy-space-static.codebuddy.work/image/fuMo971k2PDlQaXgO8rika.png"},{"en":"Red Mushroom","zh":"红蘑菇","img":"https://workbuddy-space-static.codebuddy.work/image/lgER0GQswmiCZEWgXY2jc4.png"},{"en":"Spice Berry","zh":"香味浆果","img":"https://workbuddy-space-static.codebuddy.work/image/xzsDPSjFSJ0SBydEo76yel.png"},{"en":"Sweet Pea","zh":"甜豌豆","img":"https://workbuddy-space-static.codebuddy.work/image/m5IDbNapvJBXF32DJA09Gy.png"},{"en":"Crocus","zh":"番红花","img":"https://workbuddy-space-static.codebuddy.work/image/xh3ylrW1bJZL29yFyjZTKK.png"},{"en":"Crystal Fruit","zh":"水晶果","img":"https://workbuddy-space-static.codebuddy.work/image/2yiMPTSI841vvf7nfSIpVo.png"},{"en":"Holly","zh":"冬青树","img":"https://workbuddy-space-static.codebuddy.work/image/qzqnK9LAEPiTUQnRRshRfj.png"},{"en":"Snow Yam","zh":"雪山药","img":"https://workbuddy-space-static.codebuddy.work/image/X3Z6mP7hemeMPQrPr25v4e.png"},{"en":"Winter Root","zh":"冬根","img":"https://workbuddy-space-static.codebuddy.work/image/LaUDWYVkNYWoEnVQzXXlEq.png"},{"en":"Coral","zh":"珊瑚","img":"https://workbuddy-space-static.codebuddy.work/image/aYKaSbq7jJJb911Ivp2yJ7.png"},{"en":"Nautilus Shell","zh":"鹦鹉螺","img":"https://workbuddy-space-static.codebuddy.work/image/JS2zIdw5XkTOa8ZC4PhmuB.png"},{"en":"Rainbow Shell","zh":"彩虹贝壳","img":"https://workbuddy-space-static.codebuddy.work/image/HKOi1X6wQF5jQzQemK1asY.png"},{"en":"Sea Urchin","zh":"海胆","img":"https://workbuddy-space-static.codebuddy.work/image/DeTAVZs98rsEbWGeskhZeK.png"},{"en":"Seaweed","zh":"海草","img":"https://workbuddy-space-static.codebuddy.work/image/M5Qj8kU5H9dsKtpYkjV8HZ.png"},{"en":"Cave Carrot","zh":"山洞萝卜","img":"https://workbuddy-space-static.codebuddy.work/image/HWltc9NQ83uEbxBlDoAh4M.png"},{"en":"Purple Mushroom","zh":"紫蘑菇","img":"https://workbuddy-space-static.codebuddy.work/image/dLMKO8zZ9WeBaZZl48n2ke.png"}]},{"key":"cooking","zh":"烹饪料理","words":[{"en":"Algae Soup","zh":"海藻汤","img":"https://workbuddy-space-static.codebuddy.work/image/R5oWTjbWOGqRllkw0IOHAD.png"},{"en":"Artichoke Dip","zh":"水煮洋蓟","img":"https://workbuddy-space-static.codebuddy.work/image/biaNafyHKel1JqcOb53JOd.png"},{"en":"Autumn's Bounty","zh":"秋日恩赐","img":"https://workbuddy-space-static.codebuddy.work/image/Q9nePqJ3SVkCPtxjo3TvhF.png"},{"en":"Baked Fish","zh":"烤鱼","img":"https://workbuddy-space-static.codebuddy.work/image/PGe3TTeaTBfeyWAHczQm77.png"},{"en":"Banana Pudding","zh":"香蕉布丁","img":"https://workbuddy-space-static.codebuddy.work/image/IXrB8BB6pwhlk6gwPsWIW8.png"},{"en":"Bean Hotpot","zh":"豆类火锅","img":"https://workbuddy-space-static.codebuddy.work/image/bXV5E5wfe3hLd6J5FjR0Xy.png"},{"en":"Blackberry Cobbler","zh":"黑莓脆皮饼","img":"https://workbuddy-space-static.codebuddy.work/image/uYBiMg9dQSQ6whvXYUAq1X.png"},{"en":"Blueberry Tart","zh":"蓝莓千层酥","img":"https://workbuddy-space-static.codebuddy.work/image/dK9XjeyvUcwTx6tnLD07MI.png"},{"en":"Bread","zh":"面包","img":"https://workbuddy-space-static.codebuddy.work/image/O4AGdBpwVIFTamKvTUnGik.png"},{"en":"Bruschetta","zh":"意式烤面包","img":"https://workbuddy-space-static.codebuddy.work/image/BauFmNegKBXjwzBWK4H3Ir.png"},{"en":"Carp Surprise","zh":"惊喜鲤鱼","img":"https://workbuddy-space-static.codebuddy.work/image/wAAKcWqUlpOnzXrGIFlYJz.png"},{"en":"Cheese Cauliflower","zh":"乳酪花椰菜","img":"https://workbuddy-space-static.codebuddy.work/image/BTzU72PEdKY33QwdcMcwmS.png"},{"en":"Chocolate Cake","zh":"巧克力蛋糕","img":"https://workbuddy-space-static.codebuddy.work/image/Gi6eMWQskAdJn5VUG9nZ6z.png"},{"en":"Chowder","zh":"海鲜杂烩汤","img":"https://workbuddy-space-static.codebuddy.work/image/EfSM8WyzWP0k5MpiozUpdh.png"},{"en":"Coleslaw","zh":"卷心菜沙拉","img":"https://workbuddy-space-static.codebuddy.work/image/0iuTnYxZQdB7g5a5D6fTPF.png"},{"en":"Complete Breakfast","zh":"完美早餐","img":"https://workbuddy-space-static.codebuddy.work/image/9bLJmj0zMzL0TmNQ3yE7iz.png"},{"en":"Cookie","zh":"饼干","img":"https://workbuddy-space-static.codebuddy.work/image/4yJG4FLfeK6hHZxE5Nveva.png"},{"en":"Crab Cakes","zh":"蟹黄糕","img":"https://workbuddy-space-static.codebuddy.work/image/gKbRKgvXfxZg478jeVWnwY.png"},{"en":"Cranberry Candy","zh":"蔓越莓糖果","img":"https://workbuddy-space-static.codebuddy.work/image/0ladukIy4sqnCIIFxRTKUA.png"},{"en":"Cranberry Sauce","zh":"红莓酱","img":"https://workbuddy-space-static.codebuddy.work/image/G1zRFLiNG4Z3BjtXUV9HZb.png"},{"en":"Crispy Bass","zh":"香酥鲈鱼","img":"https://workbuddy-space-static.codebuddy.work/image/Q7sucrTD07YS9HVivohH8C.png"},{"en":"Dish O' The Sea","zh":"海之菜肴","img":"https://workbuddy-space-static.codebuddy.work/image/S4BpWPZARxkQN4xPTRddFO.png"},{"en":"Eggplant Parmesan","zh":"帕尔玛奶酪茄子","img":"https://workbuddy-space-static.codebuddy.work/image/ujBEmWPoYmiWKTUSytFX23.png"},{"en":"Escargot","zh":"法式田螺","img":"https://workbuddy-space-static.codebuddy.work/image/SR9tiDCdun1kKCS4SCWRB2.png"},{"en":"Farmer's Lunch","zh":"农夫午餐","img":"https://workbuddy-space-static.codebuddy.work/image/UNQjKOIT3MxlSXjlD8sGvA.png"},{"en":"Fiddlehead Risotto","zh":"意式蕨菜炖饭","img":"https://workbuddy-space-static.codebuddy.work/image/IsQ6OChEH28FME9qQSVQsf.png"},{"en":"Fish Stew","zh":"烩鱼汤","img":"https://workbuddy-space-static.codebuddy.work/image/zVbNiAJE9qUBeOi0KD6nGu.png"},{"en":"Fish Taco","zh":"鱼肉卷","img":"https://workbuddy-space-static.codebuddy.work/image/ePKEUYxAOSqk2y1rAg0Tga.png"},{"en":"Fried Calamari","zh":"炸鱿鱼","img":"https://workbuddy-space-static.codebuddy.work/image/e4pJ4sEn53rv3t3awQIyN6.png"},{"en":"Fried Eel","zh":"炒鳗鱼","img":"https://workbuddy-space-static.codebuddy.work/image/CdGL1J54q7909CH3YfTddg.png"},{"en":"Fried Egg","zh":"煎鸡蛋","img":"https://workbuddy-space-static.codebuddy.work/image/oKQcfZxEJs1YnHrETdZXSj.png"},{"en":"Fried Mushroom","zh":"炒蘑菇","img":"https://workbuddy-space-static.codebuddy.work/image/bjs4pFH05vkQQ27mle6MLj.png"},{"en":"Fruit Salad","zh":"水果沙拉","img":"https://workbuddy-space-static.codebuddy.work/image/CAZJRsZEbPatxcUaJwegCW.png"},{"en":"Ginger Ale","zh":"姜汁汽水","img":"https://workbuddy-space-static.codebuddy.work/image/tH6gnu81e4pk9acYk2HP34.png"},{"en":"Glazed Yams","zh":"琉璃山药","img":"https://workbuddy-space-static.codebuddy.work/image/xVm2W0keyzajvXRK153yoQ.png"},{"en":"Hashbrowns","zh":"薯饼","img":"https://workbuddy-space-static.codebuddy.work/image/v6jvbm7QlXeoNqNAcHqKxm.png"},{"en":"Ice Cream","zh":"冰淇淋","img":"https://workbuddy-space-static.codebuddy.work/image/UwbgzcpurZM1NXZ76GI0Ll.png"},{"en":"Lobster Bisque","zh":"龙虾浓汤","img":"https://workbuddy-space-static.codebuddy.work/image/TR3YrI6leyOGpanlOwOHmb.png"},{"en":"Lucky Lunch","zh":"幸运午餐","img":"https://workbuddy-space-static.codebuddy.work/image/V8LVyPwo3PxREKfF6uZleQ.png"},{"en":"Maki Roll","zh":"生鱼寿司","img":"https://workbuddy-space-static.codebuddy.work/image/qUfCP92gfq0TLc7nHlpHl6.png"},{"en":"Mango Sticky Rice","zh":"芒果糯米饭","img":"https://workbuddy-space-static.codebuddy.work/image/KqnzSUXnQ1fIcf7gMgeA9f.png"},{"en":"Maple Bar","zh":"枫糖棒","img":"https://workbuddy-space-static.codebuddy.work/image/LO9fPmYbDx33VRfKIanEPI.png"},{"en":"Miner's Treat","zh":"矿工特供","img":"https://workbuddy-space-static.codebuddy.work/image/OTKaUcNLMGh8bM0vCb09Lr.png"},{"en":"Moss Soup","zh":"苔藓汤","img":"https://workbuddy-space-static.codebuddy.work/image/xBlGOtXdv1XJuazoIuy0Mr.png"},{"en":"Omelet","zh":"煎蛋卷","img":"https://workbuddy-space-static.codebuddy.work/image/2zpbewKV3ihVAKCIdiuTrP.png"},{"en":"Pale Broth","zh":"清汤","img":"https://workbuddy-space-static.codebuddy.work/image/y8QcL8QkZlvGUfU7d1D9FQ.png"},{"en":"Pancakes","zh":"薄煎饼","img":"https://workbuddy-space-static.codebuddy.work/image/sm4NPLowoBsqoUHQa1EnXI.png"},{"en":"Parsnip Soup","zh":"防风草汤","img":"https://workbuddy-space-static.codebuddy.work/image/rWitlydsTWEUjkpsCN2Kwh.png"},{"en":"Pepper Poppers","zh":"爆炒青椒","img":"https://workbuddy-space-static.codebuddy.work/image/L6njrUBPiPqnMZ7awG1tuR.png"},{"en":"Pink Cake","zh":"粉红蛋糕","img":"https://workbuddy-space-static.codebuddy.work/image/dqRknUC5xmJPc9bs9biztO.png"},{"en":"Pizza","zh":"披萨","img":"https://workbuddy-space-static.codebuddy.work/image/Ys3eGP2Fb5xZyrPIvZxLLy.png"},{"en":"Plum Pudding","zh":"葡萄干布丁","img":"https://workbuddy-space-static.codebuddy.work/image/ZKL1qPt5izle1oVmiaQ6rL.png"},{"en":"Poi","zh":"夏威夷芋泥","img":"https://workbuddy-space-static.codebuddy.work/image/EwvU6TtFL7rk89f6UNazsn.png"},{"en":"Poppyseed Muffin","zh":"虞美人籽松糕","img":"https://workbuddy-space-static.codebuddy.work/image/Z18nhUSeD9ZASr9GT7VubL.png"},{"en":"Pumpkin Pie","zh":"南瓜派","img":"https://workbuddy-space-static.codebuddy.work/image/3jo1TbT1wOGAwWozszyQlB.png"},{"en":"Pumpkin Soup","zh":"南瓜汤","img":"https://workbuddy-space-static.codebuddy.work/image/97Iyy81HUHx870fKGkhFqi.png"},{"en":"Radish Salad","zh":"萝卜沙拉","img":"https://workbuddy-space-static.codebuddy.work/image/YZiZMo7Y1BDenSNDlGWo1h.png"},{"en":"Red Plate","zh":"红之盛宴","img":"https://workbuddy-space-static.codebuddy.work/image/fPv7aL1V5MGH9PpRPS5GIQ.png"},{"en":"Rhubarb Pie","zh":"大黄派","img":"https://workbuddy-space-static.codebuddy.work/image/evPWf8tmIIYQSPPj2i9Yx3.png"},{"en":"Rice Pudding","zh":"大米布丁","img":"https://workbuddy-space-static.codebuddy.work/image/Dyyw8fsYWvX6UwYiLrAGmX.png"},{"en":"Roasted Hazelnuts","zh":"烤榛子","img":"https://workbuddy-space-static.codebuddy.work/image/gJnOzXgdZZAlL90DNlHLhc.png"},{"en":"Roots Platter","zh":"块茎拼盘","img":"https://workbuddy-space-static.codebuddy.work/image/13eBi4zzBYpUqYnVnZymii.png"},{"en":"Salad","zh":"沙拉","img":"https://workbuddy-space-static.codebuddy.work/image/sX4WeLYmwPsQ6Cj2oUORVw.png"},{"en":"Salmon Dinner","zh":"鲑鱼晚餐","img":"https://workbuddy-space-static.codebuddy.work/image/Yps5cvaTrFObODMaSEJj3l.png"},{"en":"Sashimi","zh":"生鱼片","img":"https://workbuddy-space-static.codebuddy.work/image/Og39aRYupy8QMiH0MtmeJ0.png"},{"en":"Seafoam Pudding","zh":"海泡布丁","img":"https://workbuddy-space-static.codebuddy.work/image/ChQQbUOpQhBff5bZAF13K7.png"},{"en":"Shrimp Cocktail","zh":"虾鸡尾酒","img":"https://workbuddy-space-static.codebuddy.work/image/M6cdXdjETgdCugOgO7RKhI.png"},{"en":"Spaghetti","zh":"意大利面","img":"https://workbuddy-space-static.codebuddy.work/image/kzhtMqhdk15wQPPbgwGguu.png"},{"en":"Spicy Eel","zh":"香辣鳗鱼","img":"https://workbuddy-space-static.codebuddy.work/image/aUy388jtImqWBqV1N42yF6.png"},{"en":"Squid Ink Ravioli","zh":"墨汁意大利饺","img":"https://workbuddy-space-static.codebuddy.work/image/zBChZOBBVZSgN0vUMzVKMb.png"},{"en":"Stir Fry","zh":"蔬菜什锦盖饭","img":"https://workbuddy-space-static.codebuddy.work/image/fipaokLNLENYIa7GYODKt4.png"},{"en":"Strange Bun","zh":"奇怪的小面包","img":"https://workbuddy-space-static.codebuddy.work/image/GeHSz5hwXwc05OB1gEv2pl.png"},{"en":"Stuffing","zh":"塞料面包","img":"https://workbuddy-space-static.codebuddy.work/image/7SdGttufP7DEpJaTYnfjSg.png"},{"en":"Super Meal","zh":"巨无霸餐","img":"https://workbuddy-space-static.codebuddy.work/image/wJrsR1Zod7cOwT0xPKdOT9.png"},{"en":"Survival Burger","zh":"救生汉堡","img":"https://workbuddy-space-static.codebuddy.work/image/9N1nSwHPweiaQTy7E0hydU.png"},{"en":"Tom Kha Soup","zh":"椰汁汤","img":"https://workbuddy-space-static.codebuddy.work/image/ebpiuSubQ2Qsf4I8FmbJbR.png"},{"en":"Tortilla","zh":"墨西哥薄饼","img":"https://workbuddy-space-static.codebuddy.work/image/xVRdxZPdriyr435pYKLRjQ.png"},{"en":"Triple Shot Espresso","zh":"三倍浓缩咖啡","img":"https://workbuddy-space-static.codebuddy.work/image/JSYo9NPxP70nptPBBpCJ57.png"},{"en":"Tropical Curry","zh":"热带咖喱","img":"https://workbuddy-space-static.codebuddy.work/image/84aopvPJi3ac6NtJaBrN4k.png"},{"en":"Trout Soup","zh":"鳟鱼汤","img":"https://workbuddy-space-static.codebuddy.work/image/ru16rzrOeitKGNo4zKZxAP.png"},{"en":"Vegetable Medley","zh":"蔬菜杂烩","img":"https://workbuddy-space-static.codebuddy.work/image/1P7YVZ4ZRlFuou34bazkL5.png"}]},{"key":"villagers","zh":"村民","words":[{"en":"Abigail","zh":"阿比盖尔","img":"https://workbuddy-space-static.codebuddy.work/image/8uNfCZEhAGZAbInsA9qvDe.png"},{"en":"Alex","zh":"亚历克斯","img":"https://workbuddy-space-static.codebuddy.work/image/kkoyOPOuCgJLN6p1Qdu3Uq.png"},{"en":"Elliott","zh":"艾利欧特","img":"https://workbuddy-space-static.codebuddy.work/image/YONjsOsaaWQTf2YZXsfnii.png"},{"en":"Emily","zh":"艾米丽","img":"https://workbuddy-space-static.codebuddy.work/image/ZatrsmA1gVwVIV5KuCgvib.png"},{"en":"Haley","zh":"海莉","img":"https://workbuddy-space-static.codebuddy.work/image/8n1HSDbHonw0GDS6s6b438.png"},{"en":"Harvey","zh":"哈维","img":"https://workbuddy-space-static.codebuddy.work/image/taQQuJCgW2xK0QrhT64HQp.png"},{"en":"Leah","zh":"莉亚","img":"https://workbuddy-space-static.codebuddy.work/image/B5dFKqHLzP6jKVKIeCEU1l.png"},{"en":"Maru","zh":"玛鲁","img":"https://workbuddy-space-static.codebuddy.work/image/i94InaVot3fV1qLpNtqbnT.png"},{"en":"Penny","zh":"潘妮","img":"https://workbuddy-space-static.codebuddy.work/image/l54ZhWP8G1cZs9cb3bpvKU.png"},{"en":"Sam","zh":"山姆","img":"https://workbuddy-space-static.codebuddy.work/image/tDtBg7KtdutvKL8me0hzbg.png"},{"en":"Sebastian","zh":"塞巴斯蒂安","img":"https://workbuddy-space-static.codebuddy.work/image/wN8UR9qbyj3KeRzb9gSOG2.png"},{"en":"Shane","zh":"谢恩","img":"https://workbuddy-space-static.codebuddy.work/image/5x8sJYyAh3dNJHuILGWM5x.png"},{"en":"Caroline","zh":"卡洛琳","img":"https://workbuddy-space-static.codebuddy.work/image/Hw4e3SeSrc0SquHwwFzm05.png"},{"en":"Clint","zh":"克林特","img":"https://workbuddy-space-static.codebuddy.work/image/9sKBOjaI2pW17NqyjnQcXC.png"},{"en":"Demetrius","zh":"德米特里厄斯","img":"https://workbuddy-space-static.codebuddy.work/image/Syd85Qj2cVfC8XVfWqFXiN.png"},{"en":"Dwarf","zh":"矮人","img":"https://workbuddy-space-static.codebuddy.work/image/bOl3OUvcJZzbiX4bKofMxw.png"},{"en":"Evelyn","zh":"艾芙琳","img":"https://workbuddy-space-static.codebuddy.work/image/XYymE1hlSZ7ZfWnUhiIOr2.png"},{"en":"George","zh":"乔治","img":"https://workbuddy-space-static.codebuddy.work/image/ivDcNRUjxMUg4P5MLOQ0dI.png"},{"en":"Gunther","zh":"冈瑟","img":"https://workbuddy-space-static.codebuddy.work/image/Z8fCinVMhu9fJfGCYuxCfy.png"},{"en":"Gus","zh":"格斯","img":"https://workbuddy-space-static.codebuddy.work/image/wyoUVedRhhMqiXHWz8UE1i.png"},{"en":"Jas","zh":"贾斯","img":"https://workbuddy-space-static.codebuddy.work/image/1Z1AdNJxJd6DBPNYlgMEhb.png"},{"en":"Jodi","zh":"乔迪","img":"https://workbuddy-space-static.codebuddy.work/image/l0wUW4jXIxAcu9UJJJ7zTw.png"},{"en":"Kent","zh":"肯特","img":"https://workbuddy-space-static.codebuddy.work/image/D3WORmrNXW2TQ1jh8XldxD.png"},{"en":"Krobus","zh":"科罗布斯","img":"https://workbuddy-space-static.codebuddy.work/image/OavqRt7YFysJIYdiS9Kxsq.png"},{"en":"Leo","zh":"雷欧","img":"https://workbuddy-space-static.codebuddy.work/image/8dlV8kapn787A9SMBJyxMp.png"},{"en":"Lewis","zh":"刘易斯","img":"https://workbuddy-space-static.codebuddy.work/image/mkcXTHvmc5UNMw2WRon319.png"},{"en":"Linus","zh":"莱纳斯","img":"https://workbuddy-space-static.codebuddy.work/image/05kxr0ntbWJoc05ak7jHwf.png"},{"en":"Marlon","zh":"马龙","img":"https://workbuddy-space-static.codebuddy.work/image/4rUPeKPqY4nJWA5DZkKhNM.png"},{"en":"Marnie","zh":"玛妮","img":"https://workbuddy-space-static.codebuddy.work/image/zgfvyf31A65ak92uIcAWqd.png"},{"en":"Morris","zh":"莫里斯","img":"https://workbuddy-space-static.codebuddy.work/image/6Cror6yNwhtyLyRre7cgjj.png"},{"en":"Mr. Qi","zh":"齐先生","img":"https://workbuddy-space-static.codebuddy.work/image/nnwKZqvMJGh0d0gadlZKre.png"},{"en":"Pam","zh":"潘姆","img":"https://workbuddy-space-static.codebuddy.work/image/MRJGxlNEqwWNluUBlhZzzp.png"},{"en":"Pierre","zh":"皮埃尔","img":"https://workbuddy-space-static.codebuddy.work/image/2Wr7vGSg1zkjOYOBSuOYPw.png"},{"en":"Robin","zh":"罗宾","img":"https://workbuddy-space-static.codebuddy.work/image/1Yy3aC8BVaok9w70dugGmH.png"},{"en":"Sandy","zh":"桑迪","img":"https://workbuddy-space-static.codebuddy.work/image/XOo4vZyAcZeQSf1SsrKLNd.png"},{"en":"Vincent","zh":"文森特","img":"https://workbuddy-space-static.codebuddy.work/image/z0e6ufmLuD4JMAUt7pZ36P.png"},{"en":"Willy","zh":"威利","img":"https://workbuddy-space-static.codebuddy.work/image/i5JHm4LvvrO8Ne4Vgqp8j2.png"},{"en":"Wizard","zh":"法师","img":"https://workbuddy-space-static.codebuddy.work/image/u0sUlBCOIQq0kg8aN64k4t.png"}]},{"key":"monsters","zh":"怪物","words":[{"en":"Armored Bug","zh":"甲虫","img":"https://workbuddy-space-static.codebuddy.work/image/GEkikeoegXaOm2wOY2Wz0w.png"},{"en":"Bats","zh":"蝙蝠","img":"https://workbuddy-space-static.codebuddy.work/image/H0pKmZzmdhwL0FxmrSytbi.png"},{"en":"Blue Squid","zh":"蓝鱿鱼","img":"https://workbuddy-space-static.codebuddy.work/image/qfXLSABqCaiGij4Lrtb1fB.png"},{"en":"Bug","zh":"臭虫","img":"https://workbuddy-space-static.codebuddy.work/image/cRQehkmNdKPwQQVXAZE80b.png"},{"en":"Carbon Ghost","zh":"石碳幽灵","img":"https://workbuddy-space-static.codebuddy.work/image/4ss9DLWmiWbcYFB6xC5zjj.png"},{"en":"Cave Fly","zh":"苍蝇","img":"https://workbuddy-space-static.codebuddy.work/image/eQVw5ZSkDff4aSxjdSkHv2.png"},{"en":"Duggy","zh":"掘地虫","img":"https://workbuddy-space-static.codebuddy.work/image/YVlwrtUOYJclSwyyZMWOEz.png"},{"en":"Dust Sprite","zh":"灰尘精灵","img":"https://workbuddy-space-static.codebuddy.work/image/b2HvvzuVHv99FDOelK2U2U.png"},{"en":"Dwarvish Sentry","zh":"矮人哨兵","img":"https://workbuddy-space-static.codebuddy.work/image/39OIfTSghkxeLzc9vKhsA2.png"},{"en":"False Magma Cap","zh":"假熔岩菇","img":"https://workbuddy-space-static.codebuddy.work/image/jzR8ys8ydW28HBR3hURU43.png"},{"en":"Ghost","zh":"幽灵","img":"https://workbuddy-space-static.codebuddy.work/image/ddNSDt3mz67YXpiNXa6fAV.png"},{"en":"Grub","zh":"蛆","img":"https://workbuddy-space-static.codebuddy.work/image/Qgh29VykaY2RVj00tDIjb0.png"},{"en":"Haunted Skull","zh":"幽灵头骨","img":"https://workbuddy-space-static.codebuddy.work/image/KiiV95dLqP1Qh2xmqln0EJ.png"},{"en":"Hot Head","zh":"熔岩大头","img":"https://workbuddy-space-static.codebuddy.work/image/PKam1DDYvQNJGmYFZ8BPwN.png"},{"en":"Iridium Crab","zh":"铱蟹","img":"https://workbuddy-space-static.codebuddy.work/image/6LOjYikWJ89CnQwowYCMnW.png"},{"en":"Iridium Golem","zh":"铱石魔","img":"https://workbuddy-space-static.codebuddy.work/image/th0dumcSEo9sVnm0eCNL3z.png"},{"en":"Lava Crab","zh":"熔岩蟹","img":"https://workbuddy-space-static.codebuddy.work/image/vqCrjUcngOoCychZilImqr.png"},{"en":"Lava Lurk","zh":"熔岩潜伏怪","img":"https://workbuddy-space-static.codebuddy.work/image/QFpahMgjPqQP5XOsIVYKz9.png"},{"en":"Magma Duggy","zh":"熔岩掘地虫","img":"https://workbuddy-space-static.codebuddy.work/image/o69X8Ys01erfIQ9GkzYh0D.png"},{"en":"Magma Sparker","zh":"熔岩火球","img":"https://workbuddy-space-static.codebuddy.work/image/fpx48SOAPiGv6j1b4HGK7e.png"},{"en":"Magma Sprite","zh":"熔岩精灵","img":"https://workbuddy-space-static.codebuddy.work/image/yeuxpMuKANtGFJItJ8nsuy.png"},{"en":"Metal Head","zh":"金属大头","img":"https://workbuddy-space-static.codebuddy.work/image/lia8giq5fOKxapjPpwdHHK.png"},{"en":"Mummy","zh":"木乃伊","img":"https://workbuddy-space-static.codebuddy.work/image/tb3FMHsc8YgRR8rHZbov0J.png"},{"en":"Mutant Fly","zh":"突变苍蝇","img":"https://workbuddy-space-static.codebuddy.work/image/gcEIXet0GADlLd3vQjPwAp.png"},{"en":"Mutant Grub","zh":"突变蛆","img":"https://workbuddy-space-static.codebuddy.work/image/pLavnVvM7UH7gdWe4YQehz.png"},{"en":"Pepper Rex","zh":"霸王喷火龙","img":"https://workbuddy-space-static.codebuddy.work/image/ql1ZS8JpGV31iow3u5fZAX.png"},{"en":"Putrid Ghost","zh":"腐臭幽灵","img":"https://workbuddy-space-static.codebuddy.work/image/sJIOklz6oGl7fvyHGCKiA4.png"},{"en":"Rock Crab","zh":"岩石蟹","img":"https://workbuddy-space-static.codebuddy.work/image/LPoHE2H3bBDkWB9GRm6ATt.png"},{"en":"Royal Serpent","zh":"皇家飞蛇","img":"https://workbuddy-space-static.codebuddy.work/image/SXQznUYpbjicCRqpFdZF1u.png"},{"en":"Serpent","zh":"飞蛇","img":"https://workbuddy-space-static.codebuddy.work/image/3A3VNqOScTZJXUffat9cbd.png"},{"en":"Shadow Brute","zh":"暗影狂徒","img":"https://workbuddy-space-static.codebuddy.work/image/BbWr2Zc0E5rhbMeFBvEk2B.png"},{"en":"Shadow Shaman","zh":"暗影萨满","img":"https://workbuddy-space-static.codebuddy.work/image/QiP1SwPOWhZpC4Hl1R3b9U.png"},{"en":"Shadow Sniper","zh":"暗影狙击手","img":"https://workbuddy-space-static.codebuddy.work/image/YTGB7CFaV3OyVsFHZyFQ2t.png"},{"en":"Skeleton","zh":"骷髅","img":"https://workbuddy-space-static.codebuddy.work/image/0swp72IJwWUDUKLPFzxF4t.png"},{"en":"Skeleton Mage","zh":"骷髅法师","img":"https://workbuddy-space-static.codebuddy.work/image/bE2F8OqB4t2KDZW1ofAafj.png"},{"en":"Slimes","zh":"史莱姆","img":"https://workbuddy-space-static.codebuddy.work/image/4iOP6W86IUhLOS9aqHiGsV.png"},{"en":"Spider","zh":"蜘蛛","img":"https://workbuddy-space-static.codebuddy.work/image/JWlr42OSEaGroIoPIqknip.png"},{"en":"Squid Kid","zh":"鱿鱼娃","img":"https://workbuddy-space-static.codebuddy.work/image/Lldz8T62U62s5IiQTKn023.png"},{"en":"Stick Bug","zh":"竹节虫","img":"https://workbuddy-space-static.codebuddy.work/image/UOFXlQsa7UHzaEMfWabjQB.png"},{"en":"Stone Golem","zh":"石魔","img":"https://workbuddy-space-static.codebuddy.work/image/Z6cAuk5uAXwslA7Wbohduu.png"},{"en":"Truffle Crab","zh":"松露蟹","img":"https://workbuddy-space-static.codebuddy.work/image/jB0fYfYtcus8cLvAo52r8U.png"},{"en":"Wilderness Golem","zh":"荒野石魔","img":"https://workbuddy-space-static.codebuddy.work/image/wvF9cPVIYn6cnyJdclpYuS.png"}]},{"key":"artifacts","zh":"古物","words":[{"en":"Amphibian Fossil","zh":"两栖动物化石","img":"https://workbuddy-space-static.codebuddy.work/image/3Y7w86ltWFFKWrdKpTUWdu.png"},{"en":"Anchor","zh":"锚","img":"https://workbuddy-space-static.codebuddy.work/image/3np74YfWtHDdCwqpOYixAd.png"},{"en":"Ancient Doll","zh":"古代玩偶","img":"https://workbuddy-space-static.codebuddy.work/image/CWAnfNATau4thxHtrKPwFc.png"},{"en":"Ancient Drum","zh":"古代鼓","img":"https://workbuddy-space-static.codebuddy.work/image/2IhLODqlHavxArfNkFN0JQ.png"},{"en":"Ancient Seed","zh":"古代种子","img":"https://workbuddy-space-static.codebuddy.work/image/8yx7P46nRiLtSmphqUtVYx.png"},{"en":"Ancient Sword","zh":"古剑","img":"https://workbuddy-space-static.codebuddy.work/image/7UFZ0GrMZFRMF4VvfNSxPH.png"},{"en":"Arrowhead","zh":"箭头","img":"https://workbuddy-space-static.codebuddy.work/image/CrjRijWtRQWx1osWIK0nHX.png"},{"en":"Bone Flute","zh":"骨笛","img":"https://workbuddy-space-static.codebuddy.work/image/ro7E8lpNozZgwaU81Yp66J.png"},{"en":"Chewing Stick","zh":"咀嚼洁齿棒","img":"https://workbuddy-space-static.codebuddy.work/image/Lx7Bz95rZMEyROvVjjhKex.png"},{"en":"Chicken Statue","zh":"鸡雕像","img":"https://workbuddy-space-static.codebuddy.work/image/8qb9QOS4de88jpTdeZam09.png"},{"en":"Chipped Amphora","zh":"有缺口的土罐","img":"https://workbuddy-space-static.codebuddy.work/image/JwF5y7ckx1IAZASQpuElIn.png"},{"en":"Dinosaur Egg","zh":"恐龙蛋","img":"https://workbuddy-space-static.codebuddy.work/image/Ftva1iSgpiAg5Mdt2ZUGfF.png"},{"en":"Dried Starfish","zh":"干海星","img":"https://workbuddy-space-static.codebuddy.work/image/sUppKN111RXuHWuuvL5rVG.png"},{"en":"Dwarf Gadget","zh":"矮人小工具","img":"https://workbuddy-space-static.codebuddy.work/image/6ulZ2tGpmvBdmgEEKIstXZ.png"},{"en":"Dwarf Scroll I","zh":"矮人卷轴 I","img":"https://workbuddy-space-static.codebuddy.work/image/upgmeB9XJIZmXLyApHtQcm.png"},{"en":"Dwarf Scroll II","zh":"矮人卷轴 II","img":"https://workbuddy-space-static.codebuddy.work/image/ZQiUkKro1vSPPud5zybDGn.png"},{"en":"Dwarf Scroll III","zh":"矮人卷轴 III","img":"https://workbuddy-space-static.codebuddy.work/image/a7Bn5WSsSnD0THc7IXUsdb.png"},{"en":"Dwarf Scroll IV","zh":"矮人卷轴 IV","img":"https://workbuddy-space-static.codebuddy.work/image/mSabjEQ9HP75pKSn9Xxl1e.png"},{"en":"Dwarvish Helm","zh":"矮人头盔","img":"https://workbuddy-space-static.codebuddy.work/image/ow1F5ZsXu0wpaGXrEX0EXp.png"},{"en":"Elvish Jewelry","zh":"精灵珠宝","img":"https://workbuddy-space-static.codebuddy.work/image/6VqI9Gxc6P85EK9O4bkMVh.png"},{"en":"Glass Shards","zh":"玻璃碎片","img":"https://workbuddy-space-static.codebuddy.work/image/i4YQ49DCy1QSSesYzFVG3w.png"},{"en":"Golden Mask","zh":"黄金面具","img":"https://workbuddy-space-static.codebuddy.work/image/qeTwpV56sXbXoyc65js636.png"},{"en":"Golden Relic","zh":"黄金遗物","img":"https://workbuddy-space-static.codebuddy.work/image/Xoxpm4N6MAVxncCeixBmJF.png"},{"en":"Nautilus Fossil","zh":"鹦鹉螺化石","img":"https://workbuddy-space-static.codebuddy.work/image/1RtbGwcc89hL5RizdbB9kS.png"},{"en":"Ornamental Fan","zh":"装饰用扇子","img":"https://workbuddy-space-static.codebuddy.work/image/8HbgYnKgZTmQRPQ6pzt0Da.png"},{"en":"Palm Fossil","zh":"棕榈化石","img":"https://workbuddy-space-static.codebuddy.work/image/7rRhkcPmGTTskuKL9bj5Wr.png"},{"en":"Prehistoric Handaxe","zh":"史前手斧","img":"https://workbuddy-space-static.codebuddy.work/image/WXjXrXMJQrnVFALOaMX5JI.png"},{"en":"Prehistoric Rib","zh":"史前肋骨","img":"https://workbuddy-space-static.codebuddy.work/image/kC3M4qkBO4AnFqmL46sZhW.png"},{"en":"Prehistoric Scapula","zh":"史前肩胛骨","img":"https://workbuddy-space-static.codebuddy.work/image/SBZQHiSHORepVRv4Ne2e6U.png"},{"en":"Prehistoric Skull","zh":"史前头骨","img":"https://workbuddy-space-static.codebuddy.work/image/U2qgstv6WdJ02VtkyeCWDL.png"},{"en":"Prehistoric Tibia","zh":"史前胫骨","img":"https://workbuddy-space-static.codebuddy.work/image/CtkZEML7L1q6FAPR3WtC40.png"},{"en":"Prehistoric Tool","zh":"史前工具","img":"https://workbuddy-space-static.codebuddy.work/image/tiE6SOF8qXv0oWNIiX1IPt.png"},{"en":"Prehistoric Vertebra","zh":"史前脊骨","img":"https://workbuddy-space-static.codebuddy.work/image/kGmB377azD0zKY2CNUfom2.png"},{"en":"Rare Disc","zh":"稀有圆盘","img":"https://workbuddy-space-static.codebuddy.work/image/1iBr4tpKdJVJUNsB4zEGc9.png"},{"en":"Rusty Cog","zh":"生锈的齿轮","img":"https://workbuddy-space-static.codebuddy.work/image/010sMYzB7lG9ev5Ts4KW08.png"},{"en":"Rusty Spoon","zh":"生锈的汤匙","img":"https://workbuddy-space-static.codebuddy.work/image/eNSFHWKMH7Pno7FQrM6QSd.png"},{"en":"Rusty Spur","zh":"生锈的靴刺","img":"https://workbuddy-space-static.codebuddy.work/image/HoEsSldd6AiAFoQ8WQwozT.png"},{"en":"Skeletal Hand","zh":"手部骨骼","img":"https://workbuddy-space-static.codebuddy.work/image/hSWkt6akmz0ec9ZkfJYA2q.png"},{"en":"Skeletal Tail","zh":"尾部骨骼","img":"https://workbuddy-space-static.codebuddy.work/image/sXKmeroLMazQAk4BeciQwh.png"},{"en":"Strange Doll (green)","zh":"诡异玩偶（绿）","img":"https://workbuddy-space-static.codebuddy.work/image/EftEzllsuwL4NHvVGRxkOZ.png"},{"en":"Strange Doll (yellow)","zh":"诡异玩偶（黄）","img":"https://workbuddy-space-static.codebuddy.work/image/35jqLoQUvWw06fEFMY4Nt8.png"},{"en":"Trilobite","zh":"三叶虫","img":"https://workbuddy-space-static.codebuddy.work/image/uymjmooBsXiSwMPhr6S3dC.png"}]}];</script>
+<script>
+(function(){
+  "use strict";
+  var LS_KEY = "sdv-spelling-v1";
+  var isTouch = ("ontouchstart" in window) || navigator.maxTouchPoints > 0;
+  var CAT_LABEL = {crops:"谷", trees:"木", fish:"鱼", minerals:"矿", forage:"采", cooking:"厨", villagers:"村", monsters:"怪", artifacts:"古"};
+  var CAT_COLOR = {crops:"#e0a33a", trees:"#5daa44", fish:"#4a90d9", minerals:"#9b7fd4", forage:"#7fb069", cooking:"#e2764c", villagers:"#d76a8a", monsters:"#6a7f9e", artifacts:"#b08a4f"};
+  function badgeEl(key, mini){
+    var d = document.createElement("span");
+    d.className = "cbadge" + (mini ? " mini" : "");
+    d.style.background = CAT_COLOR[key] || "#df8f2e";
+    d.textContent = CAT_LABEL[key] || "★";
+    return d;
+  }
+
+  /* ---------- storage ---------- */
+  var store = {};
+  try { store = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch(e) { store = {}; }
+  function catRec(key){
+    if (!store[key]) store[key] = {done:[], errors:0};
+    return store[key];
+  }
+  function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(store)); }catch(e){} }
+
+  /* ---------- seeded shuffle (stable per category) ---------- */
+  function hashStr(s){ var h = 2166136261; for (var i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h>>>0; }
+  function mulberry32(a){ return function(){ a|=0; a=(a+0x6D2B79F5)|0; var t=Math.imul(a^(a>>>15),1|a); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; }; }
+  function shuffled(arr, seed){
+    var r = mulberry32(seed), a = arr.slice();
+    for (var i=a.length-1;i>0;i--){ var j = Math.floor(r()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+
+  /* ---------- speech ---------- */
+  var voice = null;
+  function pickVoice(){
+    var vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    if (!vs.length) return;
+    var en = vs.filter(function(v){ return /^en(-|_)US/i.test(v.lang); });
+    voice = en[0] || vs.filter(function(v){ return /^en/i.test(v.lang); })[0] || null;
+  }
+  if (window.speechSynthesis){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  function speakWord(text){
+    if (!window.speechSynthesis) return;
+    try{
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US"; u.rate = 0.85; u.pitch = 1;
+      if (voice) u.voice = voice;
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  /* ---------- sound fx ---------- */
+  var AC = null;
+  function ac(){ if (!AC) { try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return AC; }
+  function tone(f, t0, dur, type, gain){
+    var c = ac(); if (!c) return;
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type || "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, c.currentTime + t0);
+    g.gain.exponentialRampToValueAtTime(gain || 0.12, c.currentTime + t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + t0 + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(c.currentTime + t0); o.stop(c.currentTime + t0 + dur + 0.05);
+  }
+  function chime(){ tone(660,0,.18); tone(880,.1,.22); }
+  function wrongBuzz(){ tone(160,0,.15,"square",0.06); }
+  function fanfare(){
+    var seq = [[523,0],[659,.15],[784,.3],[1047,.45]];
+    seq.forEach(function(p){ tone(p[0],p[1],.3,"triangle",.14); });
+    tone(1319,.7,.5,"triangle",.12);
+  }
+
+  /* ---------- dom ---------- */
+  var $ = function(id){ return document.getElementById(id); };
+  var menuEl = $("menu"), practiceEl = $("practice"), congratsEl = $("congrats");
+  var kbd = $("kbd"), stage = $("stage");
+
+  /* ---------- menu ---------- */
+  function renderMenu(){
+    var grid = $("catGrid"); grid.textContent = "";
+    DATA.forEach(function(cat){
+      var rec = catRec(cat.key);
+      var total = cat.words.length, done = rec.done.length;
+      var card = document.createElement("button");
+      card.className = "cat-card" + (done >= total ? " done" : "");
+      card.appendChild(badgeEl(cat.key, false));
+      var h = document.createElement("h2"); h.textContent = cat.zh; card.appendChild(h);
+      var en = document.createElement("div"); en.className = "en";
+      en.textContent = cat.key.charAt(0).toUpperCase() + cat.key.slice(1);
+      card.appendChild(en);
+      var count = document.createElement("div"); count.className = "count";
+      var s1 = document.createElement("span"); s1.textContent = total + " 个单词";
+      var s2 = document.createElement("span");
+      if (done >= total){ s2.className = "badge"; s2.textContent = "✅ 已完成"; }
+      else s2.textContent = done ? "已完成 " + done : "未开始";
+      count.appendChild(s1); count.appendChild(s2); card.appendChild(count);
+      var bar = document.createElement("div"); bar.className = "bar";
+      var fill = document.createElement("i"); fill.style.width = (done/total*100) + "%";
+      bar.appendChild(fill); card.appendChild(bar);
+      card.addEventListener("click", function(){ startCat(cat.key); });
+      grid.appendChild(card);
+    });
+  }
+
+  /* ---------- practice state ---------- */
+  var cur = null; // {cat, order, idx, typed, errors, start}
+  function startCat(key){
+    var cat = DATA.filter(function(c){ return c.key === key; })[0];
+    var rec = catRec(key);
+    if (rec.done.length >= cat.words.length) rec.done = [];
+    cur = {cat: cat, order: shuffled(cat.words.map(function(_,i){return i;}), hashStr(key)),
+           idx: 0, typed: "", errors: 0, start: Date.now()};
+    menuEl.hidden = true; practiceEl.hidden = false; congratsEl.hidden = true;
+    showWord(true);
+    if (isTouch) { kbd.value = ""; kbd.focus(); }
+  }
+  function currentWord(){
+    return cur.cat.words[cur.order[cur.idx]];
+  }
+  function showWord(autoSpeak){
+    var w = currentWord();
+    cur.typed = "";
+    // picture
+    var pic = $("pic"); pic.textContent = "";
+    function fallback(){
+      pic.textContent = "";
+      var fb = document.createElement("div"); fb.className = "fallback";
+      fb.textContent = CAT_LABEL[cur.cat.key] || "★";
+      pic.appendChild(fb);
+    }
+    if (w.img){
+      var img = document.createElement("img");
+      img.alt = w.en; img.width = 96; img.height = 96; img.loading = "lazy"; img.onerror = fallback;
+      img.src = w.img;
+      pic.appendChild(img);
+    } else fallback();
+    // zh hint
+    var zn = $("zhName"); zn.textContent = "";
+    var t1 = document.createElement("span"); t1.textContent = w.zh;
+    var t2 = document.createElement("small"); t2.textContent = cur.cat.zh + " · " + (cur.idx+1) + " / " + cur.cat.words.length;
+    zn.appendChild(t1); zn.appendChild(t2);
+    // word ghost
+    renderWord();
+    // progress
+    var cn = $("catName"); cn.textContent = "";
+    cn.appendChild(badgeEl(cur.cat.key, true));
+    cn.appendChild(document.createTextNode(cur.cat.zh));
+    $("numInfo").textContent = "拼写进度 " + cur.idx + " / " + cur.cat.words.length + " · 本轮错误 " + cur.errors;
+    $("pfill").style.width = (cur.idx / cur.cat.words.length * 100) + "%";
+    if (autoSpeak !== false) setTimeout(function(){ speakWord(w.en); }, 350);
+  }
+  function renderWord(){
+    var box = $("word"); box.textContent = "";
+    var target = currentWord().en;
+    for (var i=0;i<target.length;i++){
+      var s = document.createElement("span");
+      if (i < cur.typed.length){ s.className = "typed"; s.textContent = target[i]; }
+      else if (i === cur.typed.length){ s.className = "ghost caret"; s.textContent = target[i]; }
+      else { s.className = "ghost"; s.textContent = target[i]; }
+      box.appendChild(s);
+    }
+  }
+  function flashError(){
+    stage.classList.remove("shake"); void stage.offsetWidth; stage.classList.add("shake");
+    var box = $("word");
+    var s = box.children[cur.typed.length];
+    if (s){ s.classList.add("cur"); setTimeout(function(){ s.classList.remove("cur"); }, 450); }
+    wrongBuzz();
+    cur.errors++;
+    $("numInfo").textContent = "拼写进度 " + cur.idx + " / " + cur.cat.words.length + " · 本轮错误 " + cur.errors;
+  }
+  function handleChar(ch){
+    if (!cur || congratsEl.hidden === false) return;
+    var target = currentWord().en;
+    var next = target[cur.typed.length];
+    if (!next) return;
+    if (ch.toLowerCase() === next.toLowerCase()){
+      cur.typed += ch;
+      if (cur.typed.length === target.length){
+        renderWord();
+        chime();
+        var flash = document.createElement("div"); flash.className = "flash-ok";
+        stage.appendChild(flash); setTimeout(function(){ flash.remove(); }, 500);
+        var rec = catRec(cur.cat.key);
+        rec.done.push(cur.order[cur.idx]); rec.errors += 0; save();
+        setTimeout(function(){
+          cur.idx++;
+          if (cur.idx >= cur.cat.words.length) finishCat();
+          else showWord(true);
+        }, 420);
+      } else {
+        renderWord();
+      }
+    } else {
+      flashError();
+    }
+  }
+  function backspace(){
+    if (!cur) return;
+    if (cur.typed.length){ cur.typed = cur.typed.slice(0,-1); renderWord(); }
+  }
+  function toMenu(){
+    cur = null; congratsEl.hidden = true; practiceEl.hidden = true; menuEl.hidden = false;
+    renderMenu(); save();
+    if (window.speechSynthesis) try{ speechSynthesis.cancel(); }catch(e){}
+  }
+
+  /* ---------- keyboard ---------- */
+  document.addEventListener("keydown", function(e){
+    if (congratsEl.hidden === false){
+      if (e.key === "Escape") toMenu();
+      return;
+    }
+    if (!menuEl.hidden){
+      return;
+    }
+    if (e.key === "Escape"){ toMenu(); return; }
+    if (e.key === "Backspace"){ e.preventDefault(); backspace(); return; }
+    if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey){
+      if (/[a-zA-Z '\-.]/.test(e.key)){ e.preventDefault(); handleChar(e.key); }
+    }
+  });
+  if (isTouch){
+    kbd.addEventListener("input", function(e){
+      if (!cur) return;
+      var v = kbd.value;
+      for (var i=0;i<v.length;i++){
+        var ch = v[i];
+        if (ch === " "){ /* handled below */ }
+        if (/[a-zA-Z '\-.]/.test(ch)) handleChar(ch);
+      }
+      kbd.value = "";
+    });
+    practiceEl.addEventListener("click", function(){ kbd.focus(); });
+  }
+
+  /* ---------- finish + confetti ---------- */
+  var confettiTimer = null;
+  function finishCat(){
+    fanfare();
+    var secs = Math.max(1, Math.round((Date.now() - cur.start)/1000));
+    var mm = Math.floor(secs/60), ss = ("0" + (secs%60)).slice(-2);
+    var done = catRec(cur.cat.key); done.done = cur.cat.words.map(function(_,i){return i;}); save();
+    $("congratsSub").textContent = "你完成了「" + cur.cat.zh + "」主题的全部 " + cur.cat.words.length + " 个单词！";
+    $("congratsStats").textContent = "用时 " + mm + ":" + ss + " · 错误 " + cur.errors + " 次 · 再练一次也会更牢固哦";
+    var nb = $("nextCatBtn");
+    var ci = DATA.indexOf(cur.cat);
+    var nextCat = DATA[(ci+1) % DATA.length];
+    nb.textContent = "下一主题：" + nextCat.zh + " →";
+    nb.onclick = function(){ congratsEl.hidden = true; startCat(nextCat.key); };
+    $("menuBtn").onclick = toMenu;
+    congratsEl.hidden = false;
+    launchConfetti();
+    cur = null;
+  }
+  function launchConfetti(){
+    var cv = $("confetti"), ctx = cv.getContext("2d");
+    cv.width = innerWidth; cv.height = innerHeight;
+    var colors = ["#df8f2e","#e2574c","#5daa44","#4a90d9","#f2c94c","#9b59b6"];
+    var parts = [];
+    for (var i=0;i<160;i++){
+      parts.push({x: Math.random()*cv.width, y: -20 - Math.random()*cv.height*0.6,
+        w: 6+Math.random()*7, h: 8+Math.random()*8,
+        c: colors[i % colors.length], vy: 2+Math.random()*3.5, vx: -1.5+Math.random()*3,
+        rot: Math.random()*Math.PI, vr: -0.1+Math.random()*0.2});
+    }
+    var t0 = Date.now();
+    if (confettiTimer) cancelAnimationFrame(confettiTimer);
+    (function loop(){
+      ctx.clearRect(0,0,cv.width,cv.height);
+      parts.forEach(function(p){
+        p.y += p.vy; p.x += p.vx; p.rot += p.vr;
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.c; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
+        if (p.y > cv.height+30){ p.y = -20; p.x = Math.random()*cv.width; }
+      });
+      if (Date.now()-t0 < 9000 && congratsEl.hidden === false) confettiTimer = requestAnimationFrame(loop);
+      else ctx.clearRect(0,0,cv.width,cv.height);
+    })();
+  }
+
+  /* ---------- wiring ---------- */
+  $("backBtn").addEventListener("click", toMenu);
+  $("speakBtn").addEventListener("click", function(){ if (cur) speakWord(currentWord().en); });
+
+  renderMenu();
+
+  /* debug/test hooks (no-ops for normal users) */
+  window.__sv = {
+    getCur: function(){ return cur; },
+    currentWord: currentWord, handleChar: handleChar, renderWord: renderWord
+  };
+})();
+</script>
+</body>
+</html>
